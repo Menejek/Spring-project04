@@ -1,5 +1,6 @@
 package hiber.config;
 
+import hiber.model.Car;
 import hiber.model.User;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
@@ -37,16 +38,19 @@ public class AppConfig {
 
    @Bean
    public LocalSessionFactoryBean getSessionFactory() {
-      LocalSessionFactoryBean factoryBean = new LocalSessionFactoryBean();
-      factoryBean.setDataSource(getDataSource());
-      
-      Properties props=new Properties();
-      props.put("hibernate.show_sql", env.getProperty("hibernate.show_sql"));
-      props.put("hibernate.hbm2ddl.auto", env.getProperty("hibernate.hbm2ddl.auto"));
+       LocalSessionFactoryBean factoryBean = new LocalSessionFactoryBean();
+       factoryBean.setDataSource(getDataSource());
+       factoryBean.setAnnotatedClasses(User.class, Car.class);
+       factoryBean.setHibernateProperties(getHibernateProperties());
+       return factoryBean;
+   }
 
-      factoryBean.setHibernateProperties(props);
-      factoryBean.setAnnotatedClasses(User.class);
-      return factoryBean;
+   private Properties getHibernateProperties() {
+       Properties props=new Properties();
+       props.put("hobernate.dualect", env.getProperty("hibernate.dialect"));
+       props.put("hibernate.show_sql", env.getProperty("hibernate.show_sql"));
+       props.put("hibernate.hbm2ddl.auto", env.getProperty("hibernate.hbm2ddl.auto"));
+       return props;
    }
 
    @Bean
